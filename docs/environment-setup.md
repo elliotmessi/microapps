@@ -26,11 +26,11 @@
      curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
      ```
 
-2. **安装Node.js最新版本**
+2. **安装Node.js 24或以上版本**
 
    ```bash
-   nvm install node
-   nvm use node
+   nvm install 24
+   nvm use 24
    ```
 
 3. **验证Node.js版本**
@@ -39,11 +39,12 @@
    node -v
    npm -v
    ```
+   确保Node.js版本 >= 24.0.0
 
 ### 2.2 pnpm安装
 
 ```bash
-npm install -g pnpm
+npm install -g pnpm@10
 ```
 
 验证pnpm版本：
@@ -51,6 +52,7 @@ npm install -g pnpm
 ```bash
 pnpm -v
 ```
+   确保pnpm版本 >= 10.0.0
 
 ### 2.3 其他依赖
 

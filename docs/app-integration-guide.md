@@ -5,26 +5,40 @@
 ### 1.1 技术栈概述
 
 - 框架：Vue 3.6
-- 构建工具：Vite 8
+- 构建工具：Vite 8（最新alpha版本）
 - 语言：TypeScript 6
 - 模块规范：ESM
 - 微前端框架：microApp
+- CSS框架：Tailwind CSS
+- 测试框架：Vitest
+- 代码格式化：Biome
 
 ### 1.2 初始化步骤
 
 1. 使用Vite创建Vue 3项目：
    ```bash
-   pnpm create vite@latest main-app -- --template vue-ts
+   pnpm create vite@latest main -- --template vue-ts
    ```
+   注意：Vite 8尚处于alpha阶段，需要使用特定命令安装
 
-2. 安装microApp：
+2. 安装依赖：
    ```bash
+   cd main
    pnpm add @micro-zoe/micro-app
+   pnpm add -D tailwindcss postcss autoprefixer vitest biome
    ```
 
-3. 配置TypeScript和Vite：
+3. 初始化Tailwind CSS：
+   ```bash
+   pnpm dlx tailwindcss init -p
+   ```
+
+4. 配置TypeScript、Vite、Tailwind CSS、Vitest和Biome：
    - 确保使用ES模块规范
    - 配置history路由
+   - 配置Tailwind CSS
+   - 配置Vitest
+   - 配置Biome
 
 ### 1.3 核心配置要点
 
@@ -139,31 +153,100 @@ export const useGlobalStore = defineStore('global', {
 });
 ```
 
-### 1.5 注意事项
+### 1.5 上下布局界面实现
+
+主应用需要构建一个上下布局界面：
+- 顶部：子应用菜单，用于切换不同的子应用
+- 下方：子应用容器，用于承载当前激活的子应用
+
+实现示例：
+
+```vue
+<template>
+  <div class="min-h-screen flex flex-col">
+    <!-- 顶部子应用菜单 -->
+    <header class="bg-white shadow-md p-4">
+      <nav>
+        <ul class="flex space-x-4">
+          <li>
+            <router-link to="/" class="text-blue-600 hover:text-blue-800">首页</router-link>
+          </li>
+          <li>
+            <router-link to="/ts" class="text-blue-600 hover:text-blue-800">纯TypeScript应用</router-link>
+          </li>
+          <li>
+            <router-link to="/vue35" class="text-blue-600 hover:text-blue-800">Vue 3.5应用</router-link>
+          </li>
+          <li>
+            <router-link to="/react19" class="text-blue-600 hover:text-blue-800">React 19应用</router-link>
+          </li>
+          <li>
+            <router-link to="/nextjs" class="text-blue-600 hover:text-blue-800">Next.js应用</router-link>
+          </li>
+          <li>
+            <router-link to="/nuxtjs" class="text-blue-600 hover:text-blue-800">Nuxt.js应用</router-link>
+          </li>
+          <li>
+            <router-link to="/angular" class="text-blue-600 hover:text-blue-800">Angular应用</router-link>
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <!-- 下方子应用容器 -->
+    <main class="flex-1 p-4">
+      <router-view />
+    </main>
+  </div>
+</template>
+
+<script setup lang="ts">
+// 主应用布局组件
+</script>
+
+<style scoped>
+/* 可以使用Tailwind CSS，这里不需要额外的样式 */
+</style>
+```
+
+### 1.6 注意事项
 
 - 确保使用history路由模式
 - 正确配置子应用的路由前缀
 - 注意样式隔离配置
 - 合理设计全局状态管理
 - 确保应用注册信息正确
+- 注意Vite 8尚处于alpha阶段，可能需要特殊处理
 
 ## 2. 纯TypeScript应用集成要点
 
 ### 2.1 技术栈概述
 
-- 技术栈：pnpm + Vite 8 + TypeScript 6 + ESM
+- 技术栈：pnpm + Vite 8 + TypeScript 6 + ESM + Tailwind CSS + Vitest + Biome
 - 功能定位：基础工具库或独立功能模块展示
 
 ### 2.2 初始化步骤
 
 1. 使用Vite创建TypeScript项目：
    ```bash
-   pnpm create vite@latest ts-app -- --template vanilla-ts
+   pnpm create vite@latest apps/ts-app -- --template vanilla-ts
+   ```
+   注意：Vite 8尚处于alpha阶段，需要使用特定命令安装
+
+2. 安装依赖：
+   ```bash
+   cd apps/ts-app
+   pnpm add -D tailwindcss postcss autoprefixer vitest biome
    ```
 
-2. 配置项目结构：
+3. 初始化Tailwind CSS：
+   ```bash
+   pnpm dlx tailwindcss init -p
+   ```
+
+4. 配置项目结构：
    - 调整目录结构，符合项目规范
-   - 配置TypeScript和Vite
+   - 配置TypeScript、Vite、Tailwind CSS、Vitest和Biome
 
 ### 2.3 核心配置要点
 
@@ -194,6 +277,7 @@ const router = createRouter({
 ```typescript
 // main.ts
 import './style.css';
+import './index.css'; // Tailwind CSS入口文件
 import App from './App';
 
 // 导出生命周期钩子
@@ -238,8 +322,36 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: true,
   },
+  test: {
+    // Vitest配置
+    environment: 'jsdom',
+  },
   // 其他配置
 });
+```
+
+#### 2.3.4 Tailwind CSS配置
+
+```typescript
+// tailwind.config.js
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+}
+```
+
+```css
+/* index.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 ```
 
 ### 2.4 注意事项
@@ -248,6 +360,7 @@ export default defineConfig({
 - 正确配置publicPath为`/ts/`
 - 导出必要的生命周期钩子
 - 处理独立运行和微前端环境的差异
+- 注意Vite 8尚处于alpha阶段，可能需要特殊处理
 
 ## 3. Vue 3.5应用集成要点
 
@@ -255,25 +368,36 @@ export default defineConfig({
 
 - 框架：Vue 3.5
 - UI组件库：Element Plus
-- 构建工具：Vite 8
+- 构建工具：Vite 8（最新alpha版本）
 - 语言：TypeScript 6
 - 模块规范：ESM
+- CSS框架：Tailwind CSS
+- 测试框架：Vitest
+- 代码格式化：Biome
 
 ### 3.2 初始化步骤
 
 1. 使用Vite创建Vue 3项目：
    ```bash
-   pnpm create vite@latest vue35-app -- --template vue-ts
+   pnpm create vite@latest apps/vue35-app -- --template vue-ts
    ```
+   注意：Vite 8尚处于alpha阶段，需要使用特定命令安装
 
-2. 安装Element Plus：
+2. 安装依赖：
    ```bash
+   cd apps/vue35-app
    pnpm add element-plus
+   pnpm add -D tailwindcss postcss autoprefixer vitest biome
    ```
 
-3. 配置项目结构：
+3. 初始化Tailwind CSS：
+   ```bash
+   pnpm dlx tailwindcss init -p
+   ```
+
+4. 配置项目结构：
    - 调整目录结构，符合项目规范
-   - 配置TypeScript和Vite
+   - 配置TypeScript、Vite、Tailwind CSS、Vitest和Biome
 
 ### 3.3 核心配置要点
 
@@ -308,6 +432,7 @@ import App from './App.vue';
 import router from './router';
 import ElementPlus from 'element-plus';
 import 'element-plus/dist/index.css';
+import './index.css'; // Tailwind CSS入口文件
 
 let app: any = null;
 
@@ -359,8 +484,41 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: true,
   },
+  test: {
+    // Vitest配置
+    environment: 'jsdom',
+    framework: 'vue',
+  },
   // 其他配置
 });
+```
+
+#### 3.3.4 Tailwind CSS配置
+
+```typescript
+// tailwind.config.js
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{vue,js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+  // 与Element Plus样式兼容配置
+  corePlugins: {
+    preflight: false,
+  },
+}
+```
+
+```css
+/* index.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 ```
 
 ### 3.4 注意事项
@@ -369,7 +527,8 @@ export default defineConfig({
 - 正确配置publicPath为`/vue35/`
 - 导出必要的生命周期钩子
 - 处理独立运行和微前端环境的差异
-- 注意Element Plus的样式隔离
+- 注意Element Plus与Tailwind CSS的样式兼容
+- 注意Vite 8尚处于alpha阶段，可能需要特殊处理
 
 ## 4. React 19应用集成要点
 
@@ -377,25 +536,36 @@ export default defineConfig({
 
 - 框架：React 19
 - UI组件库：Ant Design
-- 构建工具：Vite 8
+- 构建工具：Vite 8（最新alpha版本）
 - 语言：TypeScript 6
 - 模块规范：ESM
+- CSS框架：Tailwind CSS
+- 测试框架：Vitest
+- 代码格式化：Biome
 
 ### 4.2 初始化步骤
 
 1. 使用Vite创建React项目：
    ```bash
-   pnpm create vite@latest react19-app -- --template react-ts
+   pnpm create vite@latest apps/react19-app -- --template react-ts
    ```
+   注意：Vite 8尚处于alpha阶段，需要使用特定命令安装
 
-2. 安装Ant Design：
+2. 安装依赖：
    ```bash
+   cd apps/react19-app
    pnpm add antd
+   pnpm add -D tailwindcss postcss autoprefixer vitest biome
    ```
 
-3. 配置项目结构：
+3. 初始化Tailwind CSS：
+   ```bash
+   pnpm dlx tailwindcss init -p
+   ```
+
+4. 配置项目结构：
    - 调整目录结构，符合项目规范
-   - 配置TypeScript和Vite
+   - 配置TypeScript、Vite、Tailwind CSS、Vitest和Biome
 
 ### 4.3 核心配置要点
 
@@ -440,7 +610,7 @@ import { RouterProvider } from 'react-router-dom';
 import router from './router';
 import App from './App';
 import 'antd/dist/reset.css';
-import './index.css';
+import './index.css'; // Tailwind CSS入口文件
 
 let root: any = null;
 
@@ -500,8 +670,41 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: true,
   },
+  test: {
+    // Vitest配置
+    environment: 'jsdom',
+    framework: 'react',
+  },
   // 其他配置
 });
+```
+
+#### 4.3.4 Tailwind CSS配置
+
+```typescript
+// tailwind.config.js
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+  // 与Ant Design样式兼容配置
+  corePlugins: {
+    preflight: false,
+  },
+};
+```
+
+```css
+/* index.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 ```
 
 ### 4.4 注意事项
@@ -510,7 +713,8 @@ export default defineConfig({
 - 正确配置publicPath为`/react19/`
 - 导出必要的生命周期钩子
 - 处理独立运行和微前端环境的差异
-- 注意Ant Design的样式隔离
+- 注意Ant Design与Tailwind CSS的样式兼容
+- 注意Vite 8尚处于alpha阶段，可能需要特殊处理
 
 ## 5. Next.js应用集成要点
 
@@ -520,17 +724,31 @@ export default defineConfig({
 - 构建工具：Turbopack
 - 语言：TypeScript 6
 - 模块规范：ESM
+- CSS框架：Tailwind CSS
+- 测试框架：Vitest
+- 代码格式化：Biome
 
 ### 5.2 初始化步骤
 
 1. 使用create-next-app创建Next.js项目：
    ```bash
-   pnpm create next-app@latest nextjs-app --typescript
+   pnpm create next-app@latest apps/nextjs-app --typescript
    ```
 
-2. 配置项目结构：
+2. 安装依赖：
+   ```bash
+   cd apps/nextjs-app
+   pnpm add -D tailwindcss postcss autoprefixer vitest biome
+   ```
+
+3. 初始化Tailwind CSS：
+   ```bash
+   pnpm dlx tailwindcss init -p
+   ```
+
+4. 配置项目结构：
    - 调整目录结构，符合项目规范
-   - 配置TypeScript和Next.js
+   - 配置TypeScript、Next.js、Tailwind CSS、Vitest和Biome
 
 ### 5.3 核心配置要点
 
@@ -597,6 +815,31 @@ const nextConfig = {
 module.exports = nextConfig;
 ```
 
+#### 5.3.4 Tailwind CSS配置
+
+```typescript
+// tailwind.config.js
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./app/**/*.{js,ts,jsx,tsx,mdx}",
+  ],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+};
+```
+
+```css
+/* app/globals.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+```
+
 ### 5.4 注意事项
 
 - 确保使用history路由模式
@@ -604,6 +847,7 @@ module.exports = nextConfig;
 - 导出必要的生命周期钩子
 - 注意Next.js的静态导出配置
 - 处理独立运行和微前端环境的差异
+- 注意Next.js与Tailwind CSS的样式兼容
 
 ## 6. Nuxt.js应用集成要点
 
@@ -613,17 +857,31 @@ module.exports = nextConfig;
 - 构建工具：官方默认构建工具
 - 语言：TypeScript 6
 - 模块规范：ESM
+- CSS框架：Tailwind CSS
+- 测试框架：Vitest
+- 代码格式化：Biome
 
 ### 6.2 初始化步骤
 
 1. 使用nuxi创建Nuxt.js项目：
    ```bash
-   pnpm dlx nuxi init nuxtjs-app
+   pnpm dlx nuxi init apps/nuxtjs-app
    ```
 
-2. 配置项目结构：
+2. 安装依赖：
+   ```bash
+   cd apps/nuxtjs-app
+   pnpm add -D tailwindcss postcss autoprefixer vitest biome
+   ```
+
+3. 初始化Tailwind CSS：
+   ```bash
+   pnpm dlx tailwindcss init -p
+   ```
+
+4. 配置项目结构：
    - 调整目录结构，符合项目规范
-   - 配置TypeScript和Nuxt.js
+   - 配置TypeScript、Nuxt.js、Tailwind CSS、Vitest和Biome
 
 ### 6.3 核心配置要点
 
@@ -685,6 +943,26 @@ export default defineNuxtConfig({
 });
 ```
 
+#### 6.3.4 Tailwind CSS配置
+
+```typescript
+// tailwind.config.js
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./components/**/*.{js,vue,ts}",
+    "./layouts/**/*.vue",
+    "./pages/**/*.vue",
+    "./plugins/**/*.{js,ts}",
+    "./app.vue",
+  ],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+};
+```
+
 ### 6.4 注意事项
 
 - 确保使用history路由模式
@@ -692,6 +970,7 @@ export default defineNuxtConfig({
 - 导出必要的生命周期钩子
 - 注意Nuxt.js的静态导出配置
 - 处理独立运行和微前端环境的差异
+- 注意Nuxt.js与Tailwind CSS的样式兼容
 
 ## 7. Angular应用集成要点
 
@@ -701,17 +980,31 @@ export default defineNuxtConfig({
 - 构建工具：Angular CLI
 - 语言：TypeScript 6
 - 模块规范：ESM
+- CSS框架：Tailwind CSS
+- 测试框架：Vitest
+- 代码格式化：Biome
 
 ### 7.2 初始化步骤
 
 1. 使用Angular CLI创建Angular项目：
    ```bash
-   pnpm dlx @angular/cli new angular-app --strict --routing
+   pnpm dlx @angular/cli new apps/angular-app --strict --routing
    ```
 
-2. 配置项目结构：
+2. 安装依赖：
+   ```bash
+   cd apps/angular-app
+   pnpm add -D tailwindcss postcss autoprefixer vitest biome
+   ```
+
+3. 初始化Tailwind CSS：
+   ```bash
+   pnpm dlx tailwindcss init -p
+   ```
+
+4. 配置项目结构：
    - 调整目录结构，符合项目规范
-   - 配置TypeScript和Angular
+   - 配置TypeScript、Angular、Tailwind CSS、Vitest和Biome
 
 ### 7.3 核心配置要点
 
@@ -752,6 +1045,7 @@ export class AppRoutingModule {}
 // main.ts
 import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 import { AppModule } from './app/app.module';
+import './styles.css'; // Tailwind CSS入口文件
 
 let platform: any = null;
 
@@ -808,13 +1102,36 @@ if (!(window as any).__MICRO_APP_ENVIRONMENT__) {
 }
 ```
 
+#### 7.3.4 Tailwind CSS配置
+
+```typescript
+// tailwind.config.js
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./src/**/*.{html,ts}",
+  ],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+};
+```
+
+```css
+/* src/styles.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+```
+
 ### 7.4 注意事项
 
 - 确保使用history路由模式（useHash: false）
 - 正确配置baseHref为`/angular/`
 - 导出必要的生命周期钩子
 - 处理独立运行和微前端环境的差异
-- 注意Angular的样式隔离
+- 注意Angular与Tailwind CSS的样式兼容
 
 ## 8. 总结
 

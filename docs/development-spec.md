@@ -19,6 +19,36 @@
 - 优先使用模板字符串
 - 优先使用let/const，避免使用var
 
+#### 1.1.3 CSS规范
+
+- 统一使用Tailwind CSS进行样式开发
+- 建立共享样式库，存放于`shared/styles`目录
+- 遵循Tailwind CSS最佳实践
+- 避免使用传统CSS写法，除非必要
+- 注意：配置Tailwind CSS时，请查询对应版本的官方文档，确保配置正确
+
+#### 1.1.4 测试规范
+
+- 统一使用Vitest进行单元测试
+- 测试覆盖率要求：≥80%
+- 测试文件与被测试文件同名，后缀`.spec.ts`或`.test.ts`
+- 注意：配置Vitest时，请查询对应版本的官方文档，确保配置正确
+
+#### 1.1.5 代码格式化规范
+
+- 统一使用Biome进行代码格式化和lint
+- 不使用ESLint
+- 遵循Biome默认配置，必要时可调整
+- 提交代码前必须通过Biome检查
+- 注意：配置Biome时，请查询对应版本的官方文档，确保配置正确
+
+#### 1.1.6 版本注意事项
+
+- 所有框架和工具的配置，请务必查询对应版本的官方文档
+- 不同版本的配置方式可能存在差异，尤其是处于alpha/beta阶段的版本
+- 定期检查依赖版本更新，及时调整配置
+- 记录配置变更，便于后续维护
+
 ### 1.2 代码风格
 
 #### 1.2.1 缩进与换行
@@ -84,6 +114,41 @@ class UserService {
 遵循统一的目录结构设计：
 
 ```
+multifw/
+├── main/                  # 主应用（Vue 3.6）
+│   ├── src/               # 主应用源代码
+│   ├── public/            # 主应用静态资源
+│   ├── vite.config.ts     # Vite配置
+│   ├── tsconfig.json      # TypeScript配置
+│   └── package.json       # 主应用依赖配置
+├── apps/                  # 子应用集合
+│   ├── ts-app/            # 纯TypeScript子应用
+│   ├── vue35-app/         # Vue 3.5子应用
+│   ├── react19-app/       # React 19子应用
+│   ├── nextjs-app/        # Next.js子应用
+│   ├── nuxtjs-app/        # Nuxt.js子应用
+│   └── angular-app/       # Angular子应用
+├── shared/                # 共享资源
+│   ├── components/        # 共享组件
+│   ├── utils/             # 共享工具函数
+│   ├── types/             # 共享类型定义
+│   └── styles/            # 共享样式（包含Tailwind CSS配置）
+├── scripts/               # 脚本工具
+│   ├── start.js           # 统一启动脚本
+│   ├── build.js           # 统一构建脚本
+│   ├── test.js            # 统一测试脚本
+│   └── utils.js           # 脚本工具函数
+├── docs/                  # 项目文档
+├── pnpm-workspace.yaml    # pnpm workspace配置
+├── package.json           # 根目录package.json
+└── README.md              # 项目说明文档
+```
+
+### 2.2 应用目录结构
+
+每个应用内部遵循以下目录结构：
+
+```
 app-name/
 ├── src/                    # 源代码目录
 │   ├── assets/             # 静态资源
@@ -97,7 +162,7 @@ app-name/
 │   ├── services/           # API服务
 │   ├── utils/              # 工具函数
 │   ├── types/              # 类型定义
-│   ├── styles/             # 样式文件
+│   ├── styles/             # 样式文件（Tailwind CSS配置）
 │   ├── main.ts             # 应用入口
 │   └── App.vue             # 根组件（Vue应用）
 │   └── App.tsx             # 根组件（React应用）
@@ -106,15 +171,17 @@ app-name/
 ├── .env.production         # 生产环境变量
 ├── vite.config.ts          # Vite配置
 ├── tsconfig.json           # TypeScript配置
+├── biome.json              # Biome配置
 └── package.json            # 依赖配置
 ```
 
-### 2.2 文件组织
+### 2.3 文件组织
 
 - 组件文件：一个组件一个文件
 - 工具函数：按功能模块组织
 - API服务：按业务模块组织
 - 类型定义：按功能模块组织
+- 共享样式：存放于`shared/styles`目录，供所有应用使用
 
 ## 3. 框架特定规范
 
@@ -277,7 +344,7 @@ export default UserCard;
 
 ### 6.1 构建配置
 
-- 原则上使用Vite 8构建
+- 原则上使用Vite 8构建（注意：Vite 8尚处于alpha阶段，需要使用特定命令安装：`pnpm create vite@latest <app-name> -- --template <template-name> -- --vite-version 8`）
 - 特殊框架使用官方推荐构建工具
 - 构建输出目录统一为`dist`
 - 生成sourcemap用于调试

@@ -12,6 +12,7 @@
 
 - 统一启动脚本：`scripts/start.js`
 - 构建脚本：`scripts/build.js`
+- 统一测试脚本：`scripts/test.js`
 - 脚本工具函数：`scripts/utils.js`
 
 #### 1.2.2 脚本功能
@@ -19,9 +20,11 @@
 | 功能 | 命令 | 说明 |
 |------|------|------|
 | 启动所有应用 | `pnpm dev` 或 `pnpm start --all` | 启动主应用和所有子应用 |
-| 启动指定应用 | `pnpm start --app main-app,ts-app` | 启动指定应用，多个应用用逗号分隔 |
+| 启动指定应用 | `pnpm start --app main,ts-app` | 启动指定应用，多个应用用逗号分隔 |
 | 构建所有应用 | `pnpm build` | 构建所有应用 |
-| 构建指定应用 | `pnpm build --app main-app,ts-app` | 构建指定应用 |
+| 构建指定应用 | `pnpm build --app main,ts-app` | 构建指定应用 |
+| 测试所有应用 | `pnpm test` | 运行所有应用的单元测试 |
+| 测试指定应用 | `pnpm test --app main,ts-app` | 运行指定应用的单元测试 |
 
 #### 1.2.3 脚本配置
 
@@ -29,17 +32,19 @@
 
 ```javascript
 const appsConfig = {
-  'main-app': {
+  'main': {
     name: '主应用',
     port: 3000,
     command: 'pnpm dev',
-    cwd: path.resolve(__dirname, '../main-app'),
+    cwd: path.resolve(__dirname, '../main'),
+    testCommand: 'pnpm test',
   },
   'ts-app': {
     name: '纯TypeScript应用',
     port: 3001,
     command: 'pnpm dev',
-    cwd: path.resolve(__dirname, '../sub-apps/ts-app'),
+    cwd: path.resolve(__dirname, '../apps/ts-app'),
+    testCommand: 'pnpm test',
   },
   // 其他应用配置...
 };
@@ -88,6 +93,7 @@ pnpm start --help
 #### 2.2.1 脚本位置
 
 - 构建脚本：`scripts/build.js`
+- 统一测试脚本：`scripts/test.js`
 - 构建配置：`scripts/utils.js`
 
 #### 2.2.2 构建功能
@@ -95,30 +101,62 @@ pnpm start --help
 | 功能 | 命令 | 说明 |
 |------|------|------|
 | 构建所有应用 | `pnpm build` | 构建所有应用 |
-| 构建指定应用 | `pnpm build --app main-app,ts-app` | 构建指定应用 |
+| 构建指定应用 | `pnpm build --app main,ts-app` | 构建指定应用 |
+| 测试所有应用 | `pnpm test` | 运行所有应用的单元测试 |
+| 测试指定应用 | `pnpm test --app main,ts-app` | 运行指定应用的单元测试 |
 
 #### 2.2.3 构建配置
 
-构建配置与启动配置共用`appsConfig`对象，添加了构建命令：
+构建配置与启动配置共用`appsConfig`对象，添加了构建命令和测试命令：
 
 ```javascript
 const appsConfig = {
-  'main-app': {
+  'main': {
     // 启动配置...
     buildCommand: 'pnpm build',
+    testCommand: 'pnpm test',
   },
   // 其他应用配置...
 };
 ```
 
-### 2.3 构建流程
+### 2.3 统一测试脚本实现
+
+#### 2.3.1 脚本功能
+
+- 运行所有应用的单元测试
+- 运行指定应用的单元测试
+- 收集测试结果和覆盖率报告
+- 支持并行或串行执行测试
+
+#### 2.3.2 测试流程
+
+1. 解析命令行参数，确定需要测试的应用
+2. 根据应用配置，执行对应的测试命令
+3. 收集测试结果和日志
+4. 输出测试报告和覆盖率信息
+
+#### 2.3.3 测试命令示例
+
+```bash
+# 运行所有应用的测试
+pnpm test
+
+# 运行主应用和纯TypeScript应用的测试
+pnpm test --app main,ts-app
+
+# 运行Vue 3.5应用和React 19应用的测试
+pnpm test --app vue35-app,react19-app
+```
+
+### 2.4 构建流程
 
 1. 解析命令行参数，确定需要构建的应用
 2. 执行各应用的构建命令
 3. 收集构建结果和日志
 4. 输出构建报告
 
-### 2.4 构建产物
+### 2.5 构建产物
 
 各应用构建产物默认输出到应用目录下的`dist`文件夹，部署时可根据需要调整输出目录。
 

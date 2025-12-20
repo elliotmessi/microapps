@@ -10,11 +10,15 @@
 
 | 类别 | 技术栈 | 版本要求 | 备注 |
 |------|--------|----------|------|
-| 包管理工具 | pnpm | 最新稳定版 | 统一使用pnpm作为包管理器 |
-| 构建工具 | Vite 8 | 最新稳定版 | 原则上所有应用采用Vite 8 + TypeScript 6 + ESM |
+| Node.js | Node.js | >= 24.0.0 | 所有环境Node.js版本要求 >= 24，Docker构建中也需要注意 |
+| 包管理工具 | pnpm | >= 10.0.0 | 统一使用pnpm作为包管理器 |
+| 构建工具 | Vite | 最新alpha版本（Vite 8） | 原则上所有应用采用Vite 8 + TypeScript 6 + ESM，注意Vite 8尚处于alpha阶段 |
 | 特殊构建工具 | Next.js Turbopack、Angular CLI等 | 官方最新版 | 框架官方提供默认构建工具时使用官方推荐工具 |
 | 微前端框架 | microApp | 最新版本 | 采用microApp作为微前端框架 |
 | 路由模式 | history | - | 所有应用统一使用history路由模式 |
+| CSS框架 | Tailwind CSS | 最新版本 | 所有应用统一使用Tailwind CSS，建立共享样式库 |
+| 测试框架 | Vitest | 最新版本 | 所有应用单元测试优先使用Vitest |
+| 代码格式化 | Biome | 最新版本 | 统一使用Biome进行代码格式化和lint，不使用ESLint |
 
 ### 2.2 应用架构详情
 
@@ -26,18 +30,21 @@
 | 构建工具 | Vite | 8 |
 | 语言 | TypeScript | 6 |
 | 模块规范 | ESM | - |
-| 核心职责 | 应用注册管理、路由分发、全局状态管理、公共组件共享、样式隔离控制 |
+| CSS框架 | Tailwind CSS | 最新版本 |
+| 测试框架 | Vitest | 最新版本 |
+| 代码格式化 | Biome | 最新版本 |
+| 核心职责 | 应用注册管理、路由分发、全局状态管理、公共组件共享、样式隔离控制、上下布局界面（顶部子应用菜单，下方子应用容器） |
 
 #### 2.2.2 子应用列表
 
 | 应用名称 | 框架 | 版本 | UI组件库 | 技术栈 |
 |----------|------|------|----------|--------|
-| ts-app | 纯TypeScript | - | 无 | Vite 8 + TypeScript 6 + ESM |
-| vue35-app | Vue | 3.5 | Element Plus | Vite 8 + TypeScript 6 + ESM |
-| react19-app | React | 19 | Ant Design | Vite 8 + TypeScript 6 + ESM |
-| nextjs-app | Next.js | 最新 | 无 | Turbopack + TypeScript 6 + ESM |
-| nuxtjs-app | Nuxt.js | 最新 | 无 | 官方默认构建工具 + TypeScript 6 + ESM |
-| angular-app | Angular | 最新 | 无 | Angular CLI + TypeScript 6 + ESM |
+| ts-app | 纯TypeScript | - | 无 | Vite 8 + TypeScript 6 + ESM + Tailwind CSS + Vitest + Biome |
+| vue35-app | Vue | 3.5 | Element Plus | Vite 8 + TypeScript 6 + ESM + Tailwind CSS + Vitest + Biome |
+| react19-app | React | 19 | Ant Design | Vite 8 + TypeScript 6 + ESM + Tailwind CSS + Vitest + Biome |
+| nextjs-app | Next.js | 最新 | 无 | Turbopack + TypeScript 6 + ESM + Tailwind CSS + Vitest + Biome |
+| nuxtjs-app | Nuxt.js | 最新 | 无 | 官方默认构建工具 + TypeScript 6 + ESM + Tailwind CSS + Vitest + Biome |
+| angular-app | Angular | 最新 | 无 | Angular CLI + TypeScript 6 + ESM + Tailwind CSS + Vitest + Biome |
 
 ## 3. 项目结构设计
 
@@ -45,13 +52,13 @@
 
 ```
 multifw/
-├── main-app/              # 主应用（Vue 3.6）
+├── main/                  # 主应用（Vue 3.6）
 │   ├── src/               # 主应用源代码
 │   ├── public/            # 主应用静态资源
 │   ├── vite.config.ts     # Vite配置
 │   ├── tsconfig.json      # TypeScript配置
 │   └── package.json       # 主应用依赖配置
-├── sub-apps/              # 子应用集合
+├── apps/                  # 子应用集合
 │   ├── ts-app/            # 纯TypeScript子应用
 │   ├── vue35-app/         # Vue 3.5子应用
 │   ├── react19-app/       # React 19子应用
@@ -62,10 +69,11 @@ multifw/
 │   ├── components/        # 共享组件
 │   ├── utils/             # 共享工具函数
 │   ├── types/             # 共享类型定义
-│   └── styles/            # 共享样式
+│   └── styles/            # 共享样式（包含tailwindcss配置）
 ├── scripts/               # 脚本工具
 │   ├── start.js           # 统一启动脚本
 │   ├── build.js           # 统一构建脚本
+│   ├── test.js            # 统一测试脚本
 │   └── utils.js           # 脚本工具函数
 ├── docs/                  # 项目文档
 ├── pnpm-workspace.yaml    # pnpm workspace配置
