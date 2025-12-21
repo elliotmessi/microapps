@@ -31,7 +31,8 @@
             "outputMode": "server",
             "ssr": {
               "entry": "src/server.ts"
-            }
+            },
+            "baseHref": "/angular/"
           },
           "configurations": {
             "production": {
@@ -59,6 +60,10 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 3006,
+            "host": "localhost"
+          },
           "configurations": {
             "production": {
               "buildTarget": "angular-app:build:production"

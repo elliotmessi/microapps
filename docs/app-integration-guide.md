@@ -769,32 +769,60 @@ module.exports = nextConfig;
 
 #### 5.3.2 microApp集成
 
-在`pages/_app.tsx`中处理microApp生命周期：
+创建客户端组件`micro-app-client.tsx`处理microApp生命周期：
 
 ```typescript
-// pages/_app.tsx
-import type { AppProps } from 'next/app';
-import '../styles/globals.css';
+// app/micro-app-client.tsx
+'use client';
 
-function MyApp({ Component, pageProps }: AppProps) {
-  return <Component {...pageProps} />;
-}
+import { useEffect } from 'react';
 
-export default MyApp;
+const MicroAppClient = () => {
+  useEffect(() => {
+    // Register microApp lifecycle hooks on client side
+    if (typeof window !== 'undefined') {
+      ;(window as any).microApp = {
+        mount() {
+          console.log('Next.js app mounted');
+        },
+        unmount() {
+          console.log('Next.js app unmounted');
+        },
+        update(data: any) {
+          console.log('Next.js app update:', data);
+        }
+      };
+    }
+  }, []);
 
-// 导出生命周期钩子
-if (typeof window !== 'undefined') {
-  (window as any).microApp = {
-    mount() {
-      console.log('nextjs-app mounted');
-    },
-    unmount() {
-      console.log('nextjs-app unmounted');
-    },
-    update(data: any) {
-      console.log('nextjs-app updated', data);
-    },
-  };
+  return null;
+};
+
+export default MicroAppClient;
+```
+
+在`app/layout.tsx`中引入该组件：
+
+```typescript
+// app/layout.tsx
+import type { Metadata } from "next";
+import MicroAppClient from './micro-app-client';
+
+// 其他配置...
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en">
+      <body>
+        <MicroAppClient />
+        {children}
+      </body>
+    </html>
+  );
 }
 ```
 
@@ -901,26 +929,28 @@ export default defineNuxtConfig({
 
 #### 6.3.2 microApp集成
 
-在`plugins/micro-app.client.ts`中处理microApp生命周期：
+在`app/app.vue`中直接处理microApp生命周期：
 
-```typescript
-// plugins/micro-app.client.ts
-export default defineNuxtPlugin((nuxtApp) => {
-  // 导出生命周期钩子
-  if (process.client) {
-    (window as any).microApp = {
-      mount() {
-        console.log('nuxtjs-app mounted');
-      },
-      unmount() {
-        console.log('nuxtjs-app unmounted');
-      },
-      update(data: any) {
-        console.log('nuxtjs-app updated', data);
-      },
-    };
+```vue
+<script setup>
+// 其他导入...
+
+// 添加 microApp 生命周期钩子
+if (process.client) {
+  // @ts-ignore
+  window.microApp = {
+    mount() {
+      console.log('Nuxt.js app mounted')
+    },
+    unmount() {
+      console.log('Nuxt.js app unmounted')
+    },
+    update(data) {
+      console.log('Nuxt.js app update:', data)
+    }
   }
-});
+}
+</script>
 ```
 
 #### 6.3.3 构建配置
@@ -1010,31 +1040,37 @@ export default {
 
 #### 7.3.1 路由配置
 
-配置路由前缀：
+Angular 17+ 使用独立组件和路由配置，不再需要 NgModule：
 
 ```typescript
-// app-routing.module.ts
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
-import { HomeComponent } from './home/home.component';
-import { AboutComponent } from './about/about.component';
+// app/app.routes.ts
+import { Routes } from '@angular/router';
+import { App } from './app';
 
 const routes: Routes = [
   {
     path: '',
-    component: HomeComponent,
-  },
-  {
-    path: 'about',
-    component: AboutComponent,
+    component: App,
   },
 ];
 
-@NgModule({
-  imports: [RouterModule.forRoot(routes, { enableTracing: false, useHash: false })],
-  exports: [RouterModule],
-})
-export class AppRoutingModule {}
+export const appRoutes = routes;
+```
+
+在 `app.config.ts` 中配置路由：
+
+```typescript
+// app/app.config.ts
+import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { appRoutes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideZoneChangeDetection({ eventCoalescing: true }),
+    provideRouter(appRoutes),
+  ],
+};
 ```
 
 #### 7.3.2 microApp集成
@@ -1043,35 +1079,36 @@ export class AppRoutingModule {}
 
 ```typescript
 // main.ts
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
-import { AppModule } from './app/app.module';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { appConfig } from './app/app.config';
+import { App } from './app/app';
 import './styles.css'; // Tailwind CSS入口文件
 
-let platform: any = null;
-
-// 导出生命周期钩子
-(window as any).microApp = {
-  mount() {
-    console.log('angular-app mounted');
-    platform = platformBrowserDynamic();
-    platform.bootstrapModule(AppModule)
-      .catch(err => console.error(err));
-  },
-  unmount() {
-    console.log('angular-app unmounted');
-    platform?.destroy();
-    platform = null;
-  },
-  update(data: any) {
-    console.log('angular-app updated', data);
-  },
+const initApp = async () => {
+  const app = await bootstrapApplication(App, appConfig);
+  return app;
 };
 
-// 独立运行时初始化
+// microApp 生命周期钩子
+if (typeof window !== 'undefined') {
+  (window as any).microApp = {
+    mount() {
+      console.log('Angular app mounted');
+      return initApp();
+    },
+    unmount() {
+      console.log('Angular app unmounted');
+      // 在 Angular 21 中，bootstrapApplication 返回的对象没有 destroy 方法，由 microApp 框架处理卸载
+    },
+    update(data: any) {
+      console.log('Angular app update:', data);
+    }
+  };
+}
+
+// 独立运行时直接初始化
 if (!(window as any).__MICRO_APP_ENVIRONMENT__) {
-  platform = platformBrowserDynamic();
-  platform.bootstrapModule(AppModule)
-    .catch(err => console.error(err));
+  initApp().catch((err) => console.error(err));
 }
 ```
 

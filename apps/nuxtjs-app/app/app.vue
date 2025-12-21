@@ -23,14 +23,15 @@ useSeoMeta({
 
 // 添加 microApp 生命周期钩子
 if (process.client) {
-  ;(window as any).microApp = {
+  // @ts-ignore
+  window.microApp = {
     mount() {
       console.log('Nuxt.js app mounted')
     },
     unmount() {
       console.log('Nuxt.js app unmounted')
     },
-    update(data: any) {
+    update(data) {
       console.log('Nuxt.js app update:', data)
     }
   }
