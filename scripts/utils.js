@@ -61,7 +61,7 @@ export const appsConfig = {
   "angular-app": {
     name: "Angular应用",
     port: 3006,
-    command: "pnpm dev",
+    command: "pnpm start",
     cwd: path.resolve(__dirname, "../apps/angular-app"),
     buildCommand: "pnpm build",
     testCommand: "pnpm test",

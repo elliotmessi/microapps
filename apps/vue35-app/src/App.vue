@@ -1,30 +1,30 @@
 <script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
+// Vue 3.5 应用
 </script>
 
 <template>
-  <div>
-    <a href="https://vite.dev" target="_blank">
-      <img src="/vite.svg" class="logo" alt="Vite logo" />
-    </a>
-    <a href="https://vuejs.org/" target="_blank">
-      <img src="./assets/vue.svg" class="logo vue" alt="Vue logo" />
-    </a>
+  <div class="min-h-screen flex flex-col">
+    <!-- 顶部导航 -->
+    <header class="bg-white shadow-md p-4">
+      <nav>
+        <ul class="flex space-x-4">
+          <li>
+            <router-link to="/" class="text-blue-600 hover:text-blue-800">首页</router-link>
+          </li>
+          <li>
+            <router-link to="/about" class="text-blue-600 hover:text-blue-800">关于</router-link>
+          </li>
+        </ul>
+      </nav>
+    </header>
+    
+    <!-- 主内容区 -->
+    <main class="flex-1 p-4">
+      <router-view />
+    </main>
   </div>
-  <HelloWorld msg="Vite + Vue" />
 </template>
 
 <style scoped>
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.vue:hover {
-  filter: drop-shadow(0 0 2em #42b883aa);
-}
+/* 使用Tailwind CSS，不需要额外的样式 */
 </style>
