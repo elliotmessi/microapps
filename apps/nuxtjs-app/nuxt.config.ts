@@ -8,6 +8,9 @@ export default defineNuxtConfig({
   ui: {
     fonts: false,
   },
+  devServer: {
+    port: 3005,
+  },
   modules: [
     '@nuxt/image',
     '@nuxt/test-utils',

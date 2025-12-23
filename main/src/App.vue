@@ -42,24 +42,30 @@
         <h1 class="text-3xl font-bold mb-4">多框架微前端项目</h1>
         <p class="text-gray-600">基于microApp的多框架集成实验性项目</p>
       </div>
-      
+
       <!-- TypeScript子应用容器 -->
-      <micro-app v-if="$route.path.startsWith('/ts')" name="ts-app" url="http://localhost:3001/" baseroute="/ts"></micro-app>
-      
+      <micro-app v-if="$route.path.startsWith('/ts')" name="ts-app" url="http://localhost:3001/ts/"
+        baseroute="/ts"></micro-app>
+
       <!-- Vue 3.5子应用容器 -->
-      <micro-app v-if="$route.path.startsWith('/vue35')" name="vue35-app" url="http://localhost:3002/" baseroute="/vue35"></micro-app>
-      
+      <micro-app v-if="$route.path.startsWith('/vue35')" name="vue35-app" url="http://localhost:3002/vue35/"
+        baseroute="/vue35"></micro-app>
+
       <!-- React 19子应用容器 -->
-      <micro-app v-if="$route.path.startsWith('/react19')" name="react19-app" url="http://localhost:3003/" baseroute="/react19"></micro-app>
-      
+      <micro-app v-if="$route.path.startsWith('/react19')" name="react19-app" url="http://localhost:3003/react19/"
+        baseroute="/react19"></micro-app>
+
       <!-- Next.js子应用容器 -->
-      <micro-app v-if="$route.path.startsWith('/nextjs')" name="nextjs-app" url="http://localhost:3004/" baseroute="/nextjs"></micro-app>
-      
+      <micro-app v-if="$route.path.startsWith('/nextjs')" name="nextjs-app" url="http://localhost:3004/nextjs"
+        baseroute="/nextjs"></micro-app>
+
       <!-- Nuxt.js子应用容器 -->
-      <micro-app v-if="$route.path.startsWith('/nuxtjs')" name="nuxtjs-app" url="http://localhost:3005/" baseroute="/nuxtjs"></micro-app>
-      
+      <micro-app v-if="$route.path.startsWith('/nuxtjs')" name="nuxtjs-app" url="http://localhost:3005/nuxtjs/"
+        baseroute="/nuxtjs"></micro-app>
+
       <!-- Angular子应用容器 -->
-      <micro-app v-if="$route.path.startsWith('/angular')" name="angular-app" url="http://localhost:3006/" baseroute="/angular"></micro-app>
+      <micro-app v-if="$route.path.startsWith('/angular')" name="angular-app" url="http://localhost:3006/angular"
+        baseroute="/angular"></micro-app>
     </main>
   </div>
 </template>
