@@ -1,4 +1,4 @@
-<script setup>
+<script lang="ts" setup>
 useHead({
   meta: [
     { name: 'viewport', content: 'width=device-width, initial-scale=1' }
@@ -22,7 +22,7 @@ useSeoMeta({
 })
 
 // 添加 microApp 生命周期钩子
-if (process.client) {
+if (import.meta.client) {
   // @ts-ignore
   window.microApp = {
     mount() {
@@ -31,7 +31,7 @@ if (process.client) {
     unmount() {
       console.log('Nuxt.js app unmounted')
     },
-    update(data) {
+    update(data: any) {
       console.log('Nuxt.js app update:', data)
     }
   }
