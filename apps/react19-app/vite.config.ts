@@ -7,6 +7,10 @@ export default defineConfig({
   server: {
     port: 3003,
     host: true,
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Headers': '*',
+    },
   },
   base: '/react19/',
 })

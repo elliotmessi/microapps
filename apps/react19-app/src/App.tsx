@@ -11,7 +11,7 @@ function App() {
     <div className="p-6">
       <Title level={2} className="mb-6">React 19 + Ant Design</Title>
       
-      <Space direction="vertical" size="large" className="w-full">
+      <Space orientation="vertical" size="large" className="w-full">
         <Card title="计数器示例" className="w-full">
           <Space>
             <Button type="primary" onClick={() => setCount(count + 1)}>
