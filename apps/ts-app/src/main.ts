@@ -5,7 +5,7 @@ import { setupCounter } from './counter.ts'
 
 // 应用初始化
 const initApp = () => {
-  document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
+  document.querySelector<HTMLDivElement>('#ts-app')!.innerHTML = `
     <div class="text-center py-10">
       <a href="https://vite.dev" target="_blank" class="inline-block">
         <img src="${viteLogo}" class="logo h-16 w-16 mx-auto" alt="Vite logo" />
@@ -26,23 +26,6 @@ const initApp = () => {
   setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
 }
 
-// 导出生命周期钩子
-(window as any).microApp = {
-  mount() {
-    console.log('ts-app mounted')
-    initApp()
-  },
-  unmount() {
-    console.log('ts-app unmounted')
-    // 应用卸载逻辑
-  },
-  update(data: any) {
-    console.log('ts-app updated', data)
-    // 应用更新逻辑
-  },
-}
-
+console.log('ts-app i am mounted', window.__MICRO_APP_ENVIRONMENT__, window.microApp)
 // 独立运行时初始化
-if (!(window as any).__MICRO_APP_ENVIRONMENT__) {
   initApp()
-}
