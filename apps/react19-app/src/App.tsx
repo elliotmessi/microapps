@@ -1,44 +1,45 @@
-import { useState } from 'react'
-import { Button, Card, Typography, Space } from 'antd'
-import './App.css'
+import { Routes, Route, Link, useLocation } from "react-router-dom"
+import { Layout, Menu } from "antd"
+import "./App.css"
 
-const { Title, Paragraph, Text } = Typography
+// 导入路由组件
+import Home from "./pages/Home"
+import About from "./pages/About"
+
+const { Header, Content } = Layout
 
 function App() {
-  const [count, setCount] = useState(0)
+  const location = useLocation()
+
+  // 菜单项配置
+  const menuItems = [
+    {
+      key: "/",
+      label: <Link to="/">首页</Link>,
+    },
+    {
+      key: "/about",
+      label: <Link to="/about">关于我们</Link>,
+    },
+  ]
 
   return (
-    <div className="p-6">
-      <Title level={2} className="mb-6">React 19 + Ant Design</Title>
-      
-      <Space orientation="vertical" size="large" className="w-full">
-        <Card title="计数器示例" className="w-full">
-          <Space>
-            <Button type="primary" onClick={() => setCount(count + 1)}>
-              增加计数
-            </Button>
-            <Button onClick={() => setCount(count - 1)}>
-              减少计数
-            </Button>
-            <Button danger onClick={() => setCount(0)}>
-              重置计数
-            </Button>
-          </Space>
-          <Paragraph className="mt-4">
-            当前计数: <Text strong>{count}</Text>
-          </Paragraph>
-        </Card>
-
-        <Card title="Tailwind CSS 样式" className="w-full">
-          <div className="flex justify-between items-center p-4 bg-blue-100 rounded-lg">
-            <Text>这是使用 Tailwind CSS 样式的元素</Text>
-            <Button type="primary" size="small">
-              按钮
-            </Button>
-          </div>
-        </Card>
-      </Space>
-    </div>
+    <Layout className="min-h-screen">
+      <Header className="bg-white shadow-sm">
+        <div className="flex items-center justify-between h-full px-6">
+          <div className="text-xl font-bold text-gray-800">React 19 应用</div>
+          <Menu mode="horizontal" selectedKeys={[location.pathname]} className="border-bottom-0" items={menuItems} />
+        </div>
+      </Header>
+      <Content className="bg-gray-50">
+        <div className="container mx-auto p-6">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+          </Routes>
+        </div>
+      </Content>
+    </Layout>
   )
 }
 
