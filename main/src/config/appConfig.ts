@@ -1,5 +1,5 @@
 // 应用配置管理
-type AppNames = 'ts-app'| 'vue35-app'| 'react19-app'| 'nextjs-app'| 'nuxtjs-app'| 'angular-app'
+type AppNames = 'ts-app' | 'vue35-app' | 'react19-app' | 'nextjs-app' | 'nuxtjs-app' | 'angular-app'
 export interface AppConfig {
   name: AppNames;
   url: string;
@@ -26,8 +26,8 @@ export const getAppConfig = (): Record<AppNames, AppConfig> => {
     },
     'nextjs-app': {
       name: 'nextjs-app',
-      url: `${import.meta.env.VITE_NEXTJS_APP_PROTOCOL || 'http'}://${import.meta.env.VITE_NEXTJS_APP_HOST || 'localhost'}:${import.meta.env.VITE_NEXTJS_APP_PORT || '3004'}/nextjs/`,
-      baseroute: '/nextjs/',
+      url: `${import.meta.env.VITE_NEXTJS_APP_PROTOCOL || 'http'}://${import.meta.env.VITE_NEXTJS_APP_HOST || 'localhost'}:${import.meta.env.VITE_NEXTJS_APP_PORT || '3004'}/nextjs`,
+      baseroute: '/nextjs',
     },
     'nuxtjs-app': {
       name: 'nuxtjs-app',

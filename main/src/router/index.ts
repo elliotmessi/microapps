@@ -1,11 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import Home from '@/views/home/index.vue'
-import TsApp from '@/views/apps/ts.vue';
-import Vue35App from '@/views/apps/vue35.vue'
-import React19App from '@/views/apps/react19.vue'
-import NextjsApp from '@/views/apps/nextjs.vue'
-import NuxtjsApp from '@/views/apps/nuxtjs.vue'
-import AngularApp from '@/views/apps/angular.vue'
+// import TsApp from '@/views/apps/ts.vue';
+// import Vue35App from '@/views/apps/vue35.vue'
+// import React19App from '@/views/apps/react19.vue'
+// import NextjsApp from '@/views/apps/nextjs.vue'
+// import NuxtjsApp from '@/views/apps/nuxtjs.vue'
+// import AngularApp from '@/views/apps/angular.vue'
 
 
 const router = createRouter({
@@ -24,12 +23,12 @@ const router = createRouter({
         {
           path: '/ts/:page*',
           name: 'ts-app',
-          component: TsApp,
+          component: () => import('@/views/apps/ts.vue'),
         },
         {
           path: '/vue35/:page*',
           name: 'vue35-app',
-          component: Vue35App,
+          component: () => import('@/views/apps/vue35.vue'),
         },
         {
           path: '/react19/:page*',
